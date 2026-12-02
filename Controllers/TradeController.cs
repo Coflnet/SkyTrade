@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 using SkyTrade.Models;
 using SkyTrade.Services;
 using AutoMapper;
@@ -10,6 +11,9 @@ namespace SkyTrade.Controllers
     [Route("api/Trades")]
     public class TradeController
     {
+        private const int MaxPageSize = 100;
+        private const int MaxPage = 1000;
+
         private readonly IDBService _dbService;
         private readonly IMapper _mapper;
 
@@ -21,32 +25,29 @@ namespace SkyTrade.Controllers
 
         [HttpGet]
         [Route("GetTrades")]
-        public async Task<IEnumerable<TradeRequestDTO>> GetMax(int max = 20, int page = 0)
+        public async Task<IEnumerable<TradeRequestDTO>> GetMax([Range(1, MaxPageSize)] int max = 20, [Range(0, MaxPage)] int page = 0)
         {
-            //TODO Validate parameters
             IEnumerable<DbTradeRequest> dbTradeRequests = await _dbService.GetDbItems(max, page);
             return _mapper.Map<IEnumerable<TradeRequestDTO>>(dbTradeRequests);
         }
 
         [HttpGet]
         [Route("GetTradesByFilters")]
-        public async Task<IEnumerable<TradeRequestDTO>> GetByFilters([FromQuery] Dictionary<string, string> filters, int max = 20, int page = 0)
+        public async Task<IEnumerable<TradeRequestDTO>> GetByFilters([FromQuery] Dictionary<string, string> filters, [Range(1, MaxPageSize)] int max = 20, [Range(0, MaxPage)] int page = 0)
         {
             if (filters.ContainsKey("max"))
                 filters.Remove("max");
 
             if(filters.ContainsKey("page"))
                 filters.Remove("page");
-            //TODO Validate parameters
             IEnumerable<DbTradeRequest> dbTradeRequests = await _dbService.GetDbItemsByFilters(filters, max, page);
             return _mapper.Map<IEnumerable<TradeRequestDTO>>(dbTradeRequests);
         }
 
         [HttpGet]
         [Route("TradesByUser")]
-        public async Task<IEnumerable<TradeRequestDTO>> GetByUser(string userId, int max = 20, int page = 0)
+        public async Task<IEnumerable<TradeRequestDTO>> GetByUser(string userId, [Range(1, MaxPageSize)] int max = 20, [Range(0, MaxPage)] int page = 0)
         {
-            //TODO Validate parameters
             IEnumerable<DbTradeRequest> dbTradeRequests = await _dbService.GetDbItemsByUser(userId, max, page);
             return _mapper.Map<IEnumerable<TradeRequestDTO>>(dbTradeRequests);
         }
